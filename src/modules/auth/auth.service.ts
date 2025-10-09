@@ -1,3 +1,4 @@
+import { AppError } from "../../config/appError.config";
 import { LoginInput, LoginResponse, RegisterInput, RegisterResponse } from "../../dtos/auth.dto";
 import { comparePasswords, createUser, findUserByEmail, genToken, hashPassword } from "../../helpers/auth.helpers";
 
@@ -7,7 +8,7 @@ export const registerUser = async (data: RegisterInput): Promise<RegisterRespons
   // Check if user already exists
   const existingUser = await findUserByEmail(email);
   if (existingUser) {
-    throw new Error("User already exists");
+    throw new AppError("User already exists", 400);
   }
 
   // Hash password
@@ -30,13 +31,13 @@ export const loginUser = async (data: LoginInput): Promise<LoginResponse> => {
   // Find user by email
   const user = await findUserByEmail(email);
   if (!user) {
-    throw new Error("User not found");
+    throw new AppError("Invalid email or password", 401);
   }
 
   // Check password
   const isPasswordValid = await comparePasswords(password, user.password);
   if (!isPasswordValid) {
-    throw new Error("Invalid password");
+    throw new AppError("Invalid email or password", 401);
   }
 
   // Generate token

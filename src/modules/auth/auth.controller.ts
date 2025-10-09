@@ -1,23 +1,31 @@
+import catchAsync from "../../config/catchAsync.config";
 import { LoginInput, RegisterInput } from "../../dtos/auth.dto";
 import { loginUser, registerUser } from "./auth.service";
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 
-export const register = async (req: Request, res: Response) => {
-  try {
+export const register = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
     const input: RegisterInput = req.body;
     const response = await registerUser(input);
-    res.status(201).json(response);
-  } catch (error: any) {
-    res.status(400).json({ error: error.message });
-  }
-};
 
-export const login = async (req: Request, res: Response) => {
-    try{
-        const input: LoginInput = req.body;
-        const response = await loginUser(input);
-        res.status(200).json(response);
-    } catch (error: any) {
-        res.status(400).json({ error: error.message });
-    }
-}
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      data: response,
+    });
+  }
+);
+
+export const login = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const input: LoginInput = req.body;
+    const response = await loginUser(input);
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: response,
+    });
+  }
+);
+

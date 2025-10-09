@@ -1,14 +1,15 @@
+import { AppError } from "../../config/appError.config";
 import { AdminLocationInput, AdminLocationResponse } from "../../dtos/admin.dto";
-import { createDepartment, createLocation, getDepartment, getLocation } from "../../helpers/admin.helpers";
+import *  as adminHelpers from "../../helpers/admin.helpers";
 
 export const newLocation = async (data: AdminLocationInput): Promise<AdminLocationResponse> => {
     const { officeBuilding, abbv } = data;
     // Check if location already exists
-    const existingLocation = await getLocation(officeBuilding) || await getLocation(abbv);
+    const existingLocation = await adminHelpers.getLocation(officeBuilding) || await adminHelpers.getLocation(abbv);
     if (existingLocation) {
-        throw new Error("Location already exists");
+        throw new AppError("Location Already Exists", 400);
     }
-    const newLocation =  await createLocation(data.officeBuilding, data.abbv, data.latitude, data.longitude);
+    const newLocation =  await adminHelpers.createLocation(data.officeBuilding, data.abbv, data.latitude, data.longitude);
     return {
         id: newLocation.id,
         officeBuilding: newLocation.officeBuilding,
@@ -18,9 +19,28 @@ export const newLocation = async (data: AdminLocationInput): Promise<AdminLocati
 
 export const newDepartment = async (department: string) => {
     // Check if department already exists
-    const existingDepartment = await getDepartment(department);
+    const existingDepartment = await adminHelpers.getDepartment(department);
     if (existingDepartment) {
-        throw new Error("Department already exists");
+        throw new AppError("Department already exists", 400);
     }
-    return await createDepartment(department);
+    return await adminHelpers.createDepartment(department);
 };
+
+export const deleteDepartment = async (department: string) => {
+    // Check if department already exists
+    const existingDepartment = await adminHelpers.getDepartment(department);
+    if (!existingDepartment) {
+        throw new AppError("No such department exists", 400);
+    }
+    await adminHelpers.deleteDepartment(existingDepartment.id)
+}
+
+export const deleteLocation = async (data: AdminLocationInput) => {
+    const { officeBuilding, abbv } = data;
+    // Check if department already exists
+    const existingLocation =  await adminHelpers.getLocation(officeBuilding) || await adminHelpers.getLocation(abbv);
+    if (!existingLocation) {
+        throw new AppError("No such location exists", 400);
+    }
+    await adminHelpers.deleteLocation(existingLocation.id)
+}

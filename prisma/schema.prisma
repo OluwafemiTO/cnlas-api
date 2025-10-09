@@ -89,7 +89,7 @@ model Schedule {
 
 /// Physical locations on campus
 model Locations {
-  id              Int       @id @default(autoincrement())
+  id              String       @id @default(uuid())
   officeBuilding  String    @unique
   abbv            String    @unique
   latitude        Float
