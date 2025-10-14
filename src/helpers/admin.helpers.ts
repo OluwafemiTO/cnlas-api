@@ -1,4 +1,3 @@
-import e from "express";
 import prisma from "../config/db.config";
 
 export const createLocation = async (officeBuilding: string, abbv: string, latitude: number, longitude: number) => {
@@ -20,19 +19,29 @@ export const createDepartment = async (department: string) => {
     });
 }
 
-export const deleteLocation = async (id: number) => {
+export const deleteLocation = async (id: string) => {
     return await prisma.locations.delete({
         where: { id }
     });
 }
 
-export const deleteDepartment = async (id: number) => {
+export const deleteDepartment = async (id: string) => {
     return await prisma.department.delete({
         where: { id }
     });
 }
 
-export const updateLocation = async (id: number, officeBuilding: string, latitude: number, longitude: number) => {
+/**
+ * @param id
+ * @param officeBuilding
+ * @param latitude
+ * @param longitude
+ * @returns
+ *
+ * @descriptioN This is a method to Uodate the data daved in the Location db
+ * // TODO: Might Eventually Remove
+ */
+export const updateLocation = async (id: string, officeBuilding: string, latitude: number, longitude: number) => {
     return await prisma.locations.update({
         where: { id },
         data: {
@@ -43,7 +52,7 @@ export const updateLocation = async (id: number, officeBuilding: string, latitud
     });
 }
 
-export const updateDepartment = async (id: number, department: string) => {
+export const updateDepartment = async (id: string, department: string) => {
     return await prisma.department.update({
         where: { id },
         data: {

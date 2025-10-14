@@ -1,7 +1,7 @@
 import { AppError } from "../../config/appError.config";
 import catchAsync from "../../config/catchAsync.config";
-import { UserDetails } from "../../dtos/details.dto";
-import { displayAllDepartments, displayAllLocations, inputDetails } from "./details.service";
+import { ScheduleDetails, UserDetails } from "../../dtos/details.dto";
+import * as detailsService from "./details.service";
 import { NextFunction, Request, Response } from "express";
 
 
@@ -9,15 +9,9 @@ export const userDetails = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const input: UserDetails = req.body;
 
-    if (!req.user || !req.user.role) {
-      return next(new AppError("User information is missing.", 400));
-    }
+    await detailsService.inputDetails(input);
 
-    input.role = req.user.role;
-
-    await inputDetails(input);
-
-    res.status(200).json({
+    res.json({
       success: true,
       message: "Lecturer profile created successfully",
     });
@@ -26,8 +20,8 @@ export const userDetails = catchAsync(
 
 export const locations = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const response = await displayAllLocations();
-    res.status(200).json({
+    const response = await detailsService.displayAllLocations();
+    res.json({
       success: true,
       data: response,
     });
@@ -35,10 +29,41 @@ export const locations = catchAsync(
 );
 
 
-export const departments = catchAsync(async (req: Request, res: Response) => {
-  const response = await displayAllDepartments();
-  res.status(200).json({
+export const departments = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const response = await detailsService.displayAllDepartments();
+  res.json({
     success: true,
     data: response
+  });
 });
-});
+
+export const displayAllLecturers = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const response = await detailsService.displayAllLecturers();
+  res.json({
+    success: true,
+    data: response
+  })
+})
+
+export const displayLecturer = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const { name } = req.body
+  const response = await detailsService.displayLecturer(name);
+  res.json({
+    success: true,
+    data: response
+  })
+})
+
+export const createSchedule = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const input: ScheduleDetails = req.body
+
+  input.userId = req.user.id
+
+  const response = await detailsService.createSchedule(input)
+
+  res.json({
+    success: true,
+    message: "Schedule created successfully",
+    data: response
+  })
+})

@@ -53,8 +53,7 @@ model User {
   password  String    // Hashed password
   role      Role
 
-  
-  isEnabled Boolean  @default(true)   // Account activation flag
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -63,10 +62,10 @@ model User {
 
 /// Lecturer profile linked to a User
 model Lecturer {
-  id            Int       @id @default(autoincrement())   // Numeric ID for easier internal referencing
+  id            String       @id @default(uuid())   // Numeric ID for easier internal referencing
   officeNumber  String
-  officeId      Int
-  departmentId  Int
+  officeId      String
+  departmentId  String
   userId        String   @unique
 
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Relation to User (one-to-one), Foreign key with cascadeing delete: deleting a User deletes their Lecturer profile
@@ -77,13 +76,15 @@ model Lecturer {
 
 /// Weekly recurring schedule slots for a Lecturer
 model Schedule {
-  id            Int      @id @default(autoincrement())
+  id            String       @id @default(uuid())
   dayOfWeek     WeekDay
   startTime     String // will be mapped based on provided data i assume
   endTime       String // will be mapped based on provided data i assume
-  lecturer_Id   Int
-  lecturer      Lecturer  @relation(fields: [lecturer_Id], references: [id], onDelete: Cascade) 
-  
+  lecturer_Id   String
+
+
+  lecturer      Lecturer  @relation(fields: [lecturer_Id], references: [id], onDelete: Cascade)
+
   @@index([lecturer_Id])
 }
 
@@ -99,7 +100,7 @@ model Locations {
 }
 
 model Department {
-  id            Int     @id @default(autoincrement())
+  id            String     @id @default(uuid())
   department    String  @unique
 
   lecturers     Lecturer[]    // One-to-many: a department can host multiple lecturers. or it may not be an official building

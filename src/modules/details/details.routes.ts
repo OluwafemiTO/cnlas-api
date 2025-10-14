@@ -1,11 +1,15 @@
 import { Router } from "express";
-import { departments, locations, userDetails } from "./details.controller";
-import { authorize, protect } from "../auth/auth.middleware";
+import * as detailsController from "./details.controller";
+import { authorize, protect, requireLecturer } from "../auth/auth.middleware";
 
 const router = Router();
 
-router.post("/user-details", protect, authorize("LECTURER"), userDetails);
-router.get("/departments", departments)
-router.get("/locations", locations)
+router.get("/locations", detailsController.locations)
+router.get("/departments", detailsController.departments)
+router.get("/lecturers", detailsController.displayAllLecturers)
+router.get("/lecturer",protect, detailsController.displayLecturer)
+router.post("/user-details", protect, requireLecturer, detailsController.userDetails)
+router.post("/lecturer-schedule", protect, requireLecturer, detailsController.createSchedule)
+
 
 export default router;

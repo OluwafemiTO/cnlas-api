@@ -21,7 +21,7 @@ export const login = catchAsync(
     const input: LoginInput = req.body;
     const response = await loginUser(input);
 
-    res.status(200).json({
+    res.json({
       success: true,
       message: "Login successful",
       data: response,

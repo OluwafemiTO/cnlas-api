@@ -14,7 +14,6 @@ CREATE TABLE "public"."User" (
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
     "role" "public"."Role" NOT NULL,
-    "isEnabled" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -23,10 +22,10 @@ CREATE TABLE "public"."User" (
 
 -- CreateTable
 CREATE TABLE "public"."Lecturer" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "officeNumber" TEXT NOT NULL,
-    "officeId" INTEGER NOT NULL,
-    "departmentId" INTEGER NOT NULL,
+    "officeId" TEXT NOT NULL,
+    "departmentId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
 
     CONSTRAINT "Lecturer_pkey" PRIMARY KEY ("id")
@@ -34,19 +33,20 @@ CREATE TABLE "public"."Lecturer" (
 
 -- CreateTable
 CREATE TABLE "public"."Schedule" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "dayOfWeek" "public"."WeekDay" NOT NULL,
     "startTime" TEXT NOT NULL,
     "endTime" TEXT NOT NULL,
-    "lecturer_Id" INTEGER NOT NULL,
+    "lecturer_Id" TEXT NOT NULL,
 
     CONSTRAINT "Schedule_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "public"."Locations" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "officeBuilding" TEXT NOT NULL,
+    "abbv" TEXT NOT NULL,
     "latitude" DOUBLE PRECISION NOT NULL,
     "longitude" DOUBLE PRECISION NOT NULL,
 
@@ -55,7 +55,7 @@ CREATE TABLE "public"."Locations" (
 
 -- CreateTable
 CREATE TABLE "public"."Department" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "department" TEXT NOT NULL,
 
     CONSTRAINT "Department_pkey" PRIMARY KEY ("id")
@@ -69,6 +69,15 @@ CREATE UNIQUE INDEX "Lecturer_userId_key" ON "public"."Lecturer"("userId");
 
 -- CreateIndex
 CREATE INDEX "Schedule_lecturer_Id_idx" ON "public"."Schedule"("lecturer_Id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Locations_officeBuilding_key" ON "public"."Locations"("officeBuilding");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Locations_abbv_key" ON "public"."Locations"("abbv");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Department_department_key" ON "public"."Department"("department");
 
 -- AddForeignKey
 ALTER TABLE "public"."Lecturer" ADD CONSTRAINT "Lecturer_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

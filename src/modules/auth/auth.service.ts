@@ -3,19 +3,19 @@ import { LoginInput, LoginResponse, RegisterInput, RegisterResponse } from "../.
 import { comparePasswords, createUser, findUserByEmail, genToken, hashPassword } from "../../helpers/auth.helpers";
 
 export const registerUser = async (data: RegisterInput): Promise<RegisterResponse> => {
-  const { name, email, password } = data;
+
 
   // Check if user already exists
-  const existingUser = await findUserByEmail(email);
+  const existingUser = await findUserByEmail(data.email);
   if (existingUser) {
     throw new AppError("User already exists", 400);
   }
 
   // Hash password
-  const hashedPassword = await hashPassword(password);
+  const hashedPassword = await hashPassword(data.password);
 
   // Create user
-  const user = await createUser(name, email, hashedPassword);
+  const user = await createUser(data.name, data.email, hashedPassword);
 
   return {
         name: user.name,
@@ -26,16 +26,14 @@ export const registerUser = async (data: RegisterInput): Promise<RegisterRespons
 };
 
 export const loginUser = async (data: LoginInput): Promise<LoginResponse> => {
-  const { email, password } = data;
-
   // Find user by email
-  const user = await findUserByEmail(email);
+  const user = await findUserByEmail(data.email);
   if (!user) {
     throw new AppError("Invalid email or password", 401);
   }
 
   // Check password
-  const isPasswordValid = await comparePasswords(password, user.password);
+  const isPasswordValid = await comparePasswords(data.password, user.password);
   if (!isPasswordValid) {
     throw new AppError("Invalid email or password", 401);
   }

@@ -5,8 +5,13 @@ export interface AdminLocationInput {
     longitude: number;
 }
 
+export interface AdminLocationDeletionInput {
+    officeBuilding: string;
+    abbv: string;
+}
+
 export interface AdminLocationResponse {
-    id: number;
+    id: string;
     officeBuilding: string;
     abbv: string;
 }

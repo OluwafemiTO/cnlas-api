@@ -1,11 +1,10 @@
 import { AppError } from "../../config/appError.config";
-import { AdminLocationInput, AdminLocationResponse } from "../../dtos/admin.dto";
+import { AdminLocationDeletionInput, AdminLocationInput, AdminLocationResponse } from "../../dtos/admin.dto";
 import *  as adminHelpers from "../../helpers/admin.helpers";
 
 export const newLocation = async (data: AdminLocationInput): Promise<AdminLocationResponse> => {
-    const { officeBuilding, abbv } = data;
     // Check if location already exists
-    const existingLocation = await adminHelpers.getLocation(officeBuilding) || await adminHelpers.getLocation(abbv);
+    const existingLocation = await adminHelpers.getLocation(data.officeBuilding) || await adminHelpers.getLocation(data.abbv);
     if (existingLocation) {
         throw new AppError("Location Already Exists", 400);
     }
@@ -35,10 +34,9 @@ export const deleteDepartment = async (department: string) => {
     await adminHelpers.deleteDepartment(existingDepartment.id)
 }
 
-export const deleteLocation = async (data: AdminLocationInput) => {
-    const { officeBuilding, abbv } = data;
+export const deleteLocation = async (data: AdminLocationDeletionInput) => {
     // Check if department already exists
-    const existingLocation =  await adminHelpers.getLocation(officeBuilding) || await adminHelpers.getLocation(abbv);
+    const existingLocation =  await adminHelpers.getLocation(data.officeBuilding) || await adminHelpers.getLocation(data.abbv);
     if (!existingLocation) {
         throw new AppError("No such location exists", 400);
     }
