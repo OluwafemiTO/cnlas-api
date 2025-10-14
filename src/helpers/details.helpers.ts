@@ -2,6 +2,7 @@ import { WeekDay } from "@prisma/client";
 import prisma from "../config/db.config";
 import { AdminLocationResponse } from "../dtos/admin.dto";
 import { getDepartment, getLocation } from "./admin.helpers";
+import { DateTime } from "luxon";
 
 export const createLecturer = async (departmentId: string, officeId: string, userId: string, officeNumber: string) => {
     // Logic to create a lecturer record in the database
@@ -109,9 +110,10 @@ export const getLecturerByName = async (name: string) => {
       },
       schedules: {
         select:{
+            id: true,
             dayOfWeek: true,
             startTime: true,
-            endTime: true
+            endTime: true,
         }
       }
     },
@@ -143,6 +145,66 @@ export const checkScheduleExists = async (
 };
 
 /**
+ * Strictly validates and normalizes a time string to 24-hour format "HH:mm".
+ * Example: "01:05" ✅, "13:05" ✅, "1:05" ❌, "25:00" ❌
+ */
+export const normalizeAndValidateTime = (time: string): string => {
+  // Must match exactly 2-digit hour, colon, 2-digit minute
+  const validFormat = /^([01]\d|2[0-3]):([0-5]\d)$/;
+  if (!validFormat.test(time)) {
+    throw new Error(`Invalid time format: ${time}. Use 24-hour format (HH:mm).`);
+  }
+
+  const parsed = DateTime.fromFormat(time, "HH:mm");
+  if (!parsed.isValid) {
+    throw new Error(`Invalid time value: ${time}`);
+  }
+
+  return parsed.toFormat("HH:mm"); // Always normalized (zero-padded)
+};
+
+/**
+ * Ensures no overlapping schedule exists for the lecturer on a given day.
+ * 24-hour strict check — e.g., 01:05 ≠ 13:05.
+ */
+export const checkScheduleOverlap = async (
+  lecturerId: string,
+  dayOfWeek: WeekDay,
+  rawStart: string,
+  rawEnd: string
+) => {
+  const startTime = normalizeAndValidateTime(rawStart);
+  const endTime = normalizeAndValidateTime(rawEnd);
+
+  const newStart = DateTime.fromFormat(startTime, "HH:mm");
+  const newEnd = DateTime.fromFormat(endTime, "HH:mm");
+
+  if (newEnd <= newStart) {
+    throw new Error("End time must be after start time.");
+  }
+
+  // Fetch all schedules for that lecturer and weekday
+  const existingSchedules = await prisma.schedule.findMany({
+    where: { lecturer_Id: lecturerId, dayOfWeek },
+    select: { id: true, startTime: true, endTime: true },
+  });
+
+  for (const ex of existingSchedules) {
+    const exStart = DateTime.fromFormat(ex.startTime, "HH:mm");
+    const exEnd = DateTime.fromFormat(ex.endTime, "HH:mm");
+
+    // Check if ranges overlap
+    const overlaps = exStart < newEnd && exEnd > newStart;
+
+    if (overlaps) {
+      throw new Error(
+        `Schedule conflict with existing slot (${exStart.toFormat("HH:mm")}–${exEnd.toFormat("HH:mm")}).`
+      );
+    }
+  }
+};
+
+/**
  * Creates a new schedule entry in the database.
  */
 export const createNewSchedule = async (
@@ -161,12 +223,10 @@ export const createNewSchedule = async (
   });
 };
 
-
+// TODO: Handle schedule deletion
 export const deleteSchedule = async (userId: string, scheduleId: string) => {
   // Find lecturer from userId
-  const lecturer = await prisma.lecturer.findUnique({
-    where: { userId }
-  })
+  const lecturer = await findLecturerByUserId(userId)
   if (!lecturer) throw new Error("Lecturer not found");
 
   // Find schedule by ID and ensure it belongs to lecturer

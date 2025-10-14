@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import { AppError } from "../../config/appError.config";
 import { ScheduleDetails, UserDetails } from "../../dtos/details.dto";
 import { findUserByEmail } from "../../helpers/auth.helpers";
-import { checkDepartmentExists, checkOfficeExists, checkScheduleExists, createLecturer, createNewSchedule, findLecturerByUserId, getAllDepartments, getAllLecturers, getAllLocations, getLecturerByName } from "../../helpers/details.helpers";
+import * as detailsHelpers from "../../helpers/details.helpers";
 
 export const inputDetails = async (data: UserDetails) => {
     const { email, department, officeBuilding, officeNumber, } = data;
@@ -11,30 +11,30 @@ export const inputDetails = async (data: UserDetails) => {
         throw new AppError(`User with email ${email} not found`, 400);
     }
 
-    const dept = await checkDepartmentExists(department);
+    const dept = await detailsHelpers.checkDepartmentExists(department);
     if (!dept) {
         throw new AppError(`Department '${department}' not found`, 400);
     }
 
-    const office = await checkOfficeExists(officeBuilding);
+    const office = await detailsHelpers.checkOfficeExists(officeBuilding);
     if (!office) {
         throw new AppError(`Office in building '${officeBuilding}' not found`, 400);
     }
 
-    const lecturer = await createLecturer(dept.id, office.id, user.id, officeNumber)
+    const lecturer = await detailsHelpers.createLecturer(dept.id, office.id, user.id, officeNumber)
 }
 
 export const displayAllDepartments = async () => {
-    return await getAllDepartments()
+    return await detailsHelpers.getAllDepartments()
 }
 
 export const displayAllLocations = async () => {
-    return await getAllLocations()
+    return await detailsHelpers.getAllLocations()
 }
 
 // TODO: Implementthe lecturer things ASAP
 export const displayAllLecturers = async () => {
-    const lecturers = await getAllLecturers()
+    const lecturers = await detailsHelpers.getAllLecturers()
 
     return lecturers.map((lecturer) => ({
     Name: lecturer.user.name,
@@ -47,7 +47,7 @@ export const displayAllLecturers = async () => {
 }
 
 export const displayLecturer = async (lecturerName: string) => {
-    const lecturer = await getLecturerByName(lecturerName)
+    const lecturer = await detailsHelpers.getLecturerByName(lecturerName)
 
     if (!lecturer) return null; // handle not found case
 
@@ -101,16 +101,21 @@ export const createSchedule = async (
  data: ScheduleDetails
 ) => {
   // Step 1: Find lecturer
-  const lecturer = await findLecturerByUserId(data.userId);
+  const lecturer = await detailsHelpers.findLecturerByUserId(data.userId);
 
   // Step 2: Check if schedule already exists
-  await checkScheduleExists(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
+  await detailsHelpers.checkScheduleExists(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
+  await detailsHelpers.checkScheduleOverlap(lecturer.id, data.dayOfWeek, data.startTime, data.endTime)
 
   // Step 3: Create schedule
-  return await createNewSchedule(
+  return await detailsHelpers.createNewSchedule(
     lecturer.id,
     data. dayOfWeek,
     data.startTime,
     data.endTime
   );
 };
+
+export const deleteSchedule = async (userId: string, scheduleId: string) => {
+    return detailsHelpers.deleteSchedule(userId, scheduleId)
+}

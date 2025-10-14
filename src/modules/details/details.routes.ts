@@ -10,6 +10,7 @@ router.get("/lecturers", detailsController.displayAllLecturers)
 router.get("/lecturer",protect, detailsController.displayLecturer)
 router.post("/user-details", protect, requireLecturer, detailsController.userDetails)
 router.post("/lecturer-schedule", protect, requireLecturer, detailsController.createSchedule)
+router.delete("/delete-schedule/:id", protect, requireLecturer, detailsController.deleteSchedule)
 
 
 export default router;

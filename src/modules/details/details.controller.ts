@@ -57,6 +57,7 @@ export const displayLecturer = catchAsync(async (req: Request, res: Response, ne
 export const createSchedule = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const input: ScheduleDetails = req.body
 
+  if(!req.user) throw Error("Must be authenticated")
   input.userId = req.user.id
 
   const response = await detailsService.createSchedule(input)
@@ -66,4 +67,19 @@ export const createSchedule = catchAsync(async (req: Request, res: Response, nex
     message: "Schedule created successfully",
     data: response
   })
+})
+
+export const deleteSchedule = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+
+  if(!req.user) throw Error("Must be authenticated")
+  const userId = req.user.id
+  const scheduleId = req.params.id;
+
+  const response = await detailsService.deleteSchedule(userId, scheduleId)
+  res.json({
+    success: true,
+    message: "Schedule deleted successfully",
+    data: response
+  })
+
 })
