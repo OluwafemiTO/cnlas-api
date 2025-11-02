@@ -38,7 +38,7 @@ export const deleteDepartment = async (id: string) => {
  * @param longitude
  * @returns
  *
- * @descriptioN This is a method to Uodate the data daved in the Location db
+ * @descriptioN This is a method to Update the data daved in the Location db
  * // TODO: Might Eventually Remove
  */
 export const updateLocation = async (id: string, officeBuilding: string, latitude: number, longitude: number) => {
