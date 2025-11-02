@@ -1,85 +1,180 @@
-import { AppError } from "../../config/appError.config";
-import catchAsync from "../../config/catchAsync.config";
 import { ScheduleDetails, UserDetails } from "../../dtos/details.dto";
-import * as detailsService from "./details.service";
 import { NextFunction, Request, Response } from "express";
+import { DetailsService } from "./details.service";
 
+const detailsService = new DetailsService()
 
-export const userDetails = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const input: UserDetails = req.body;
-
-    await detailsService.inputDetails(input);
-
-    res.json({
-      success: true,
-      message: "Lecturer profile created successfully",
-    });
+export class DetailsController {  
+  async userDetails(req: Request, res: Response, next: NextFunction) {
+    try {
+      const input: UserDetails = req.body;
+      await detailsService.inputDetails(input);
+      res.json({
+        success: true,
+        message: "Lecturer profile created successfully",
+      });
+    } catch (error: any) {
+      // Extract status code from error if available, default to 500
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
   }
-);
 
-export const locations = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const response = await detailsService.displayAllLocations();
-    res.json({
-      success: true,
-      data: response,
-    });
+  async locations(req: Request, res: Response, next: NextFunction) {
+    try {
+      const response = await detailsService.displayAllLocations();
+      res.json({
+        success: true,
+        data: response,
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
   }
-);
 
+  async departments(req: Request, res: Response, next: NextFunction) {
+    try {
+      const response = await detailsService.displayAllDepartments();
+      res.json({
+        success: true,
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
 
-export const departments = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const response = await detailsService.displayAllDepartments();
-  res.json({
-    success: true,
-    data: response
-  });
-});
+  async displayAllLecturers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const response = await detailsService.displayAllLecturers();
+      res.json({
+        success: true,
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
 
-export const displayAllLecturers = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const response = await detailsService.displayAllLecturers();
-  res.json({
-    success: true,
-    data: response
-  })
-})
+  async displayLecturer(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { name } = req.body;
+      const response = await detailsService.displayLecturer(name);
+      res.json({
+        success: true,
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
 
-export const displayLecturer = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const { name } = req.body
-  const response = await detailsService.displayLecturer(name);
-  res.json({
-    success: true,
-    data: response
-  })
-})
+  async createSchedule(req: Request, res: Response, next: NextFunction) {
+    try {
+      const input: ScheduleDetails = req.body;
 
-export const createSchedule = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const input: ScheduleDetails = req.body
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          error: {
+            message: "Must be authenticated",
+            statusCode: 401
+          }
+        });
+      }
 
-  if(!req.user) throw Error("Must be authenticated")
-  input.userId = req.user.id
+      input.userId = req.user.id;
+      const response = await detailsService.createSchedule(input);
 
-  const response = await detailsService.createSchedule(input)
+      res.json({
+        success: true,
+        message: "Schedule created successfully",
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
 
-  res.json({
-    success: true,
-    message: "Schedule created successfully",
-    data: response
-  })
-})
+  async deleteSchedule(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          error: {
+            message: "Must be authenticated",
+            statusCode: 401
+          }
+        });
+      }
 
-export const deleteSchedule = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+      const userId = req.user.id;
+      const scheduleId = req.params.id;
 
-  if(!req.user) throw Error("Must be authenticated")
-  const userId = req.user.id
-  const scheduleId = req.params.id;
-
-  const response = await detailsService.deleteSchedule(userId, scheduleId)
-  res.json({
-    success: true,
-    message: "Schedule deleted successfully",
-    data: response
-  })
-
-})
+      const response = await detailsService.deleteSchedule(userId, scheduleId);
+      
+      res.json({
+        success: true,
+        message: "Schedule deleted successfully",
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
+}

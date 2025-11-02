@@ -1,14 +1,15 @@
 import express from "express"
 import authRouter from "./modules/auth/auth.route"
-import { AppError } from "./config/appError.config"
-import catchAsync from "./config/catchAsync.config"
 import adminRouter from "./modules/admin/admin.route"
 import { requestLogger} from "./config/middleware.config"
 import  detailsRouter  from "./modules/details/details.routes"
+import { errorHandler, notFoundHandler } from "./config/errorHandler"
 
 const app = express()
 app.use(express.json())
 app.use(requestLogger)
+
+
 
 // API routes
 app.use("/api/auth", authRouter)
@@ -41,12 +42,8 @@ app.get("/", (req, res) => {
   })
 })
 
-
-// 404 handler for undefined routes
-app.use(
-  catchAsync(async (req, res, next) => {
-    throw new AppError(`Can't find ${req.originalUrl} on this server`, 404);
-  })
-)
+// Error handling
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app

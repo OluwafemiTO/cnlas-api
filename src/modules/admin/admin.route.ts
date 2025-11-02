@@ -1,13 +1,15 @@
 import { Router } from "express";
-import { deleteDepartment, deleteLocation, newDepartment, newLocation } from "./admin.controller";
+import { AdminController } from "./admin.controller";
 import { protect, requireAdmin } from "../auth/auth.middleware";
 
 const router = Router();
 
-router.post("/locations", protect, requireAdmin, newLocation)
-router.post("/departments", protect, requireAdmin, newDepartment)
-router.delete("/locations", protect, requireAdmin, deleteLocation)
-router.delete("/departments", protect, requireAdmin, deleteDepartment)
+const adminController = new AdminController();
+
+router.post('/location', protect, requireAdmin, adminController.newLocation);
+router.post('/department', protect, requireAdmin, adminController.newDepartment);
+router.delete('/location', protect, requireAdmin, adminController.deleteLocation);
+router.delete('/department', protect, requireAdmin, adminController.deleteDepartment);
 
 
 export default router;

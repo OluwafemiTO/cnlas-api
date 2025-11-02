@@ -1,121 +1,141 @@
 import { DateTime } from "luxon";
-import { AppError } from "../../config/appError.config";
 import { ScheduleDetails, UserDetails } from "../../dtos/details.dto";
 import { findUserByEmail } from "../../helpers/auth.helpers";
 import * as detailsHelpers from "../../helpers/details.helpers";
 
-export const inputDetails = async (data: UserDetails) => {
-    const { email, department, officeBuilding, officeNumber, } = data;
-    const user = await findUserByEmail(email);
-    if (!user) {
-        throw new AppError(`User with email ${email} not found`, 400);
-    }
-
-    const dept = await detailsHelpers.checkDepartmentExists(department);
-    if (!dept) {
-        throw new AppError(`Department '${department}' not found`, 400);
-    }
-
-    const office = await detailsHelpers.checkOfficeExists(officeBuilding);
-    if (!office) {
-        throw new AppError(`Office in building '${officeBuilding}' not found`, 400);
-    }
-
-    const lecturer = await detailsHelpers.createLecturer(dept.id, office.id, user.id, officeNumber)
-}
-
-export const displayAllDepartments = async () => {
-    return await detailsHelpers.getAllDepartments()
-}
-
-export const displayAllLocations = async () => {
-    return await detailsHelpers.getAllLocations()
-}
-
-// TODO: Implementthe lecturer things ASAP
-export const displayAllLecturers = async () => {
-    const lecturers = await detailsHelpers.getAllLecturers()
-
-    return lecturers.map((lecturer) => ({
-    Name: lecturer.user.name,
-    Email: lecturer.user.email,
-    Department: lecturer.department.department,
-    Office_Building: lecturer.office.officeBuilding,
-    abbv: lecturer.office.abbv,
-    Office_Number: lecturer.officeNumber,
-  }));
-}
-
-export const displayLecturer = async (lecturerName: string) => {
-    const lecturer = await detailsHelpers.getLecturerByName(lecturerName)
-
-    if (!lecturer) return null; // handle not found case
-
-    // ---- Compute availability ----
-  const now = DateTime.local().setZone("Africa/Lagos")
-  const currentTime = now.toFormat("HH:mm") // "14:32"
-  const today = now.toFormat("cccc").toUpperCase() // "TUESDAY"
-
-  console.log({ currentTime, today })
-
-// Filter schedules for today
-  const todaySchedules = lecturer.schedules
-    .filter(s => s.dayOfWeek === today)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-
-  let availabilityStatus = "UNAVAILABLE"
-  let availableUntil = null
-  let nextAvailable = null
-
-  for (const schedule of todaySchedules) {
-    if (currentTime >= schedule.startTime && currentTime <= schedule.endTime) {
-      // Inside a slot
-      availabilityStatus = "AVAILABLE"
-      availableUntil = schedule.endTime
-      break
-    }
-
-    if (currentTime < schedule.startTime) {
-      // Next slot today
-      nextAvailable = schedule.startTime;
-      break
-    }
-  }
-
-    return {
-        Name: lecturer.user.name,
-        Email: lecturer.user.email,
-        Department: lecturer.department.department,
-        Office_Building: lecturer.office.officeBuilding,
-        abbv: lecturer.office.abbv,
-        Office_Number: lecturer.officeNumber,
-        schedules: lecturer.schedules,
-        availability: {
-            status: availabilityStatus,
-            message: availabilityStatus == 'AVAILABLE' ? 'Available until ' + availableUntil : nextAvailable != null ? 'Next available at ' + nextAvailable : 'No schedule found for today'
+export class DetailsService {
+    async inputDetails(data: UserDetails) {
+        const { email, department, officeBuilding, officeNumber } = data;
+        
+        const user = await findUserByEmail(email);
+        if (!user) {
+            const error: any = new Error(`User with email ${email} not found`);
+            error.statusCode = 404;
+            throw error;
         }
-    };
-}
 
-export const createSchedule = async (
- data: ScheduleDetails
-) => {
-  // Step 1: Find lecturer
-  const lecturer = await detailsHelpers.findLecturerByUserId(data.userId);
+        const exists = await detailsHelpers.getLecturerByName(user.name);
+        if (exists) {
+            const error: any = new Error(`Lecturer with email ${email} already exists`);
+            error.statusCode = 403;
+            throw error;
+        }
 
-  // Step 2: Check if schedule already exists
-  await detailsHelpers.checkScheduleExists(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
-  await detailsHelpers.checkScheduleOverlap(lecturer.id, data.dayOfWeek, data.startTime, data.endTime)
+        const dept = await detailsHelpers.checkDepartmentExists(department);
+        if (!dept) {
+            const error: any = new Error(`Department '${department}' not found`);
+            error.statusCode = 400;
+            throw error;
+        }
 
-  // Step 3: Create schedule
-  return await detailsHelpers.createNewSchedule(
-    lecturer.id,
-    data. dayOfWeek,
-    data.startTime,
-    data.endTime
-  );
-};
+        const office = await detailsHelpers.checkOfficeExists(officeBuilding);
+        if (!office) {
+            const error: any = new Error(`Office in building '${officeBuilding}' not found`);
+            error.statusCode = 400;
+            throw error;
+        }
 
-export const deleteSchedule = async (userId: string, scheduleId: string) => {
-    return detailsHelpers.deleteSchedule(userId, scheduleId)
+        return await detailsHelpers.createLecturer(dept.id, office.id, user.id, officeNumber);
+    }
+
+    async displayAllDepartments() {
+        return await detailsHelpers.getAllDepartments();
+    }
+
+    async displayAllLocations() {
+        return await detailsHelpers.getAllLocations();
+    }
+
+    async displayAllLecturers() {
+        const lecturers = await detailsHelpers.getAllLecturers();
+
+        return lecturers.map((lecturer) => ({
+            Name: lecturer.user.name,
+            Email: lecturer.user.email,
+            Department: lecturer.department.department,
+            Office_Building: lecturer.office.officeBuilding,
+            abbv: lecturer.office.abbv,
+            Office_Number: lecturer.officeNumber,
+        }));
+    }
+
+    async displayLecturer(lecturerName: string) {
+        const lecturer = await detailsHelpers.getLecturerByName(lecturerName);
+
+        if (!lecturer) {
+            const error: any = new Error(`Lecturer '${lecturerName}' not found`);
+            error.statusCode = 404;
+            throw error;
+        }
+
+        // ---- Compute availability ----
+        const now = DateTime.local().setZone("Africa/Lagos");
+        const currentTime = now.toFormat("HH:mm"); // "14:32"
+        const today = now.toFormat("cccc").toUpperCase(); // "TUESDAY"
+
+        console.log({ currentTime, today });
+
+        // Filter schedules for today
+        const todaySchedules = lecturer.schedules
+            .filter(s => s.dayOfWeek === today)
+            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        let availabilityStatus = "UNAVAILABLE";
+        let availableUntil = null;
+        let nextAvailable = null;
+
+        for (const schedule of todaySchedules) {
+            if (currentTime >= schedule.startTime && currentTime <= schedule.endTime) {
+                // Inside a slot
+                availabilityStatus = "AVAILABLE";
+                availableUntil = schedule.endTime;
+                break;
+            }
+
+            if (currentTime < schedule.startTime) {
+                // Next slot today
+                nextAvailable = schedule.startTime;
+                break;
+            }
+        }
+
+        return {
+            Name: lecturer.user.name,
+            Email: lecturer.user.email,
+            Department: lecturer.department.department,
+            Office_Building: lecturer.office.officeBuilding,
+            abbv: lecturer.office.abbv,
+            Office_Number: lecturer.officeNumber,
+            schedules: lecturer.schedules,
+            availability: {
+                status: availabilityStatus,
+                message: availabilityStatus == 'AVAILABLE' 
+                    ? 'Available until ' + availableUntil 
+                    : nextAvailable != null 
+                        ? 'Next available at ' + nextAvailable 
+                        : 'No schedule found for today'
+            }
+        };
+    }
+
+    async createSchedule(data: ScheduleDetails) {
+        // Step 1: Find lecturer
+        const lecturer = await detailsHelpers.findLecturerByUserId(data.userId);
+
+        // Step 2: Check if schedule already exists
+        await detailsHelpers.checkScheduleExists(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
+        await detailsHelpers.checkScheduleOverlap(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
+
+        // Step 3: Create schedule
+        return await detailsHelpers.createNewSchedule(
+            lecturer.id,
+            data.dayOfWeek,
+            data.startTime,
+            data.endTime
+        );
+    }
+
+    async deleteSchedule(userId: string, scheduleId: string) {
+        return detailsHelpers.deleteSchedule(userId, scheduleId);
+    }
 }

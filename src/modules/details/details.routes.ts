@@ -1,8 +1,10 @@
 import { Router } from "express";
-import * as detailsController from "./details.controller";
-import { authorize, protect, requireLecturer } from "../auth/auth.middleware";
+import { DetailsController } from "./details.controller";
+import { protect, requireLecturer } from "../auth/auth.middleware";
 
 const router = Router();
+
+const detailsController = new DetailsController()   
 
 router.get("/locations", detailsController.locations)
 router.get("/departments", detailsController.departments)
