@@ -205,7 +205,7 @@ export class DetailsController {
 
       const response = await detailsService.createBuildingSchedule(input);
 
-      res.json({
+      res.status(201).json({
         success: true,
         message: "Schedule created successfully",
         data: response
@@ -223,12 +223,12 @@ export class DetailsController {
     }
   }
 
-  async deleteBuildinngSchedule(req: Request, res: Response, next: NextFunction) {
+  async deleteBuildingSchedule(req: Request, res: Response, next: NextFunction) {
     try {
       const buildingId = req.params.buildingId
-      const scheduleId = req.params.scheduleIdd;
+      const scheduleId = req.params.scheduleId;
 
-      const response = await detailsService.deleteSchedule(buildingId, scheduleId);
+      const response = await detailsService.deleteBuildingSchedule(buildingId, scheduleId);
       
       res.json({
         success: true,

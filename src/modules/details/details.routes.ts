@@ -14,8 +14,8 @@ router.get("/building", detailsController.displayBuilding)
 router.post("/user-details", protect, requireLecturer, detailsController.userDetails)
 router.post("/lecturer-schedule", protect, requireLecturer, detailsController.createSchedule)
 router.delete("/lecturer-schedule/:id", protect, requireLecturer, detailsController.deleteSchedule)
-router.post("/building-schedule", protect, requireAdmin, detailsController.createSchedule)
-router.delete("/building-schedule/:buildingId/:scheduleId", protect, requireAdmin, detailsController.deleteSchedule)
+router.post("/building-schedule", protect, requireAdmin, detailsController.createBuildingSchedule)
+router.delete("/building-schedule/:buildingId/:scheduleId", protect, requireAdmin, detailsController.deleteBuildingSchedule)
 
 
 export default router;

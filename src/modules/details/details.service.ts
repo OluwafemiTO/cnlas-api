@@ -204,7 +204,7 @@ export class DetailsService {
         await detailsHelpers.checkBuildingScheduleOverlap(building.id, data.dayOfWeek, data.startTime, data.endTime);
 
         // Step 3: Create schedule
-        return await detailsHelpers.createNewSchedule(
+        return await detailsHelpers.createNewBuildingSchedule(
             building.id,
             data.dayOfWeek,
             data.startTime,
