@@ -8,7 +8,7 @@ export interface UserDetails {
 }
 
 export interface ScheduleDetails{
-    userId: string,
+    id: string,
     dayOfWeek: WeekDay,
     startTime: string,
     endTime: string

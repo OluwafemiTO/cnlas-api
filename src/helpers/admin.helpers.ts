@@ -69,6 +69,16 @@ export const getLocation = async (name: string) => {
                 { abbv: { contains: String(name) } },
                 { officeBuilding: { contains: String(name) } }
                 ]
+            },
+            include: {
+                schedules: {
+                    select:{
+                        id: true,
+                        dayOfWeek: true,
+                        startTime: true,
+                        endTime: true,
+                    }
+                }
             }
         }
     );

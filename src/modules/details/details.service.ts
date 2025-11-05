@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import { ScheduleDetails, UserDetails } from "../../dtos/details.dto";
 import { findUserByEmail } from "../../helpers/auth.helpers";
 import * as detailsHelpers from "../../helpers/details.helpers";
+import * as adminHelpers from "../../helpers/admin.helpers"
 
 export class DetailsService {
     async inputDetails(data: UserDetails) {
@@ -120,7 +121,7 @@ export class DetailsService {
 
     async createSchedule(data: ScheduleDetails) {
         // Step 1: Find lecturer
-        const lecturer = await detailsHelpers.findLecturerByUserId(data.userId);
+        const lecturer = await detailsHelpers.findLecturerByUserId(data.id);
 
         // Step 2: Check if schedule already exists
         await detailsHelpers.checkScheduleExists(lecturer.id, data.dayOfWeek, data.startTime, data.endTime);
@@ -137,5 +138,81 @@ export class DetailsService {
 
     async deleteSchedule(userId: string, scheduleId: string) {
         return detailsHelpers.deleteSchedule(userId, scheduleId);
+    }
+
+    async displayBuilding(lecturerName: string) {
+        const building = await adminHelpers.getLocation(lecturerName);
+
+        if (!building) {
+            const error: any = new Error(`Location '${lecturerName}' not found`);
+            error.statusCode = 404;
+            throw error;
+        }
+
+        // ---- Compute availability ----
+        const now = DateTime.local().setZone("Africa/Lagos");
+        const currentTime = now.toFormat("HH:mm"); // "14:32"
+        const today = now.toFormat("cccc").toUpperCase(); // "TUESDAY"
+
+        console.log({ currentTime, today });
+
+        // Filter schedules for today
+        const todaySchedules = building.schedules
+            .filter(s => s.dayOfWeek === today)
+            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        let availabilityStatus = "CLOSED";
+        let availableUntil = null;
+        let nextAvailable = null;
+
+        for (const schedule of todaySchedules) {
+            if (currentTime >= schedule.startTime && currentTime <= schedule.endTime) {
+                // Inside a slot
+                availabilityStatus = "OPEN";
+                availableUntil = schedule.endTime;
+                break;
+            }
+
+            if (currentTime < schedule.startTime) {
+                // Next slot today
+                nextAvailable = schedule.startTime;
+                break;
+            }
+        }
+
+        return {
+            Name: building.officeBuilding,
+            abbv: building.abbv,
+            schedules: building.schedules,
+            availability: {
+                status: availabilityStatus,
+                message: availabilityStatus == 'OPEN' 
+                    ? 'Closes by ' + availableUntil 
+                    : nextAvailable != null 
+                        ? 'Opens at ' + nextAvailable 
+                        : 'Closed for today'
+            }
+        };
+    }
+
+    async createBuildingSchedule(data: ScheduleDetails) {
+        // Step 1: Find lecturer
+        const building = await detailsHelpers.getBuildingById(data.id);
+
+        // Step 2: Check if schedule already exists
+        await detailsHelpers.checkBuildingScheduleExists(building.id, data.dayOfWeek, data.startTime, data.endTime);
+        await detailsHelpers.checkBuildingScheduleOverlap(building.id, data.dayOfWeek, data.startTime, data.endTime);
+
+        // Step 3: Create schedule
+        return await detailsHelpers.createNewSchedule(
+            building.id,
+            data.dayOfWeek,
+            data.startTime,
+            data.endTime
+        );
+    }
+
+    async deleteBuildingSchedule(buildingId: string, scheduleId: string) {
+        return detailsHelpers.deleteBuildingSchedule(buildingId, scheduleId);
     }
 }

@@ -6,8 +6,8 @@ import  detailsRouter  from "./modules/details/details.routes"
 import { errorHandler, notFoundHandler } from "./config/errorHandler"
 
 const app = express()
-app.use(express.json())
 app.use(requestLogger)
+app.use(express.json())
 
 
 

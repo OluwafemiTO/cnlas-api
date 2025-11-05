@@ -122,7 +122,7 @@ export class DetailsController {
         });
       }
 
-      input.userId = req.user.id;
+      input.id = req.user.id;
       const response = await detailsService.createSchedule(input);
 
       res.json({
@@ -159,6 +159,76 @@ export class DetailsController {
       const scheduleId = req.params.id;
 
       const response = await detailsService.deleteSchedule(userId, scheduleId);
+      
+      res.json({
+        success: true,
+        message: "Schedule deleted successfully",
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
+
+  async displayBuilding(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { name } = req.body;
+      const response = await detailsService.displayBuilding(name);
+      res.json({
+        success: true,
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
+
+  async createBuildingSchedule(req: Request, res: Response, next: NextFunction) {
+    try {
+      const input: ScheduleDetails = req.body;
+
+      const response = await detailsService.createBuildingSchedule(input);
+
+      res.json({
+        success: true,
+        message: "Schedule created successfully",
+        data: response
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
+
+  async deleteBuildinngSchedule(req: Request, res: Response, next: NextFunction) {
+    try {
+      const buildingId = req.params.buildingId
+      const scheduleId = req.params.scheduleIdd;
+
+      const response = await detailsService.deleteSchedule(buildingId, scheduleId);
       
       res.json({
         success: true,
