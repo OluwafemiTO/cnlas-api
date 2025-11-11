@@ -9,7 +9,7 @@ export class DetailsController {
     try {
       const input: UserDetails = req.body;
       await detailsService.inputDetails(input);
-      res.json({
+      res.status(201).json({
         success: true,
         message: "Lecturer profile created successfully",
       });
