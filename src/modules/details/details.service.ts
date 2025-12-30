@@ -44,19 +44,78 @@ export class DetailsService {
     }
 
     async displayAllLocations() {
-        return await detailsHelpers.getAllLocations();
+        const locations = await detailsHelpers.getAllLocations();
+
+        return locations.map((location) => ({
+            type: 'Location',
+            id: location.id,
+            Name: location.officeBuilding,
+            abbv: location.abbv,
+            location: {
+                Office_Building: location.officeBuilding,
+                abbv: location.abbv,
+                lat: location.latitude,
+                lng: location.longitude
+            }
+        }));
+    }
+
+    async displayAllLecturersAndLocations() {
+        const lecturers = await detailsHelpers.getAllLecturers();
+        const locations = await detailsHelpers.getAllLocations();
+
+        // Map lecturers
+        const lecturersList = lecturers.map((lecturer) => ({
+            type: 'Lecturer',
+            id: lecturer.user.id,
+            Name: lecturer.user.name,
+            Email: lecturer.user.email,
+            Department: lecturer.department.department,
+            location: {
+                id: lecturer.office.id,
+                name: lecturer.office.officeBuilding,
+                abbv: lecturer.office.abbv,
+                Office_Number: lecturer.officeNumber,
+                lat: lecturer.office.latitude,
+                lng: lecturer.office.longitude
+            }
+        }));
+
+        // Map locations
+        const locationsList = locations.map((location) => ({
+            type: 'Location',
+            id: location.id,
+            Name: location.officeBuilding,
+            abbv: location.abbv,
+            location: {
+                id: location.id,
+                name: location.officeBuilding,
+                abbv: location.abbv,
+                lat: location.latitude,
+                lng: location.longitude
+            }
+        }));
+
+        // Combine both arrays
+        return [...lecturersList, ...locationsList];
     }
 
     async displayAllLecturers() {
         const lecturers = await detailsHelpers.getAllLecturers();
 
         return lecturers.map((lecturer) => ({
+            type: 'Lecturer',
+            id: lecturer.user.id,
             Name: lecturer.user.name,
             Email: lecturer.user.email,
             Department: lecturer.department.department,
-            Office_Building: lecturer.office.officeBuilding,
-            abbv: lecturer.office.abbv,
-            Office_Number: lecturer.officeNumber,
+            location: {
+                Office_Building: lecturer.office.officeBuilding,
+                abbv: lecturer.office.abbv,
+                Office_Number: lecturer.officeNumber,
+                lat: lecturer.office.latitude,
+                lng: lecturer.office.longitude
+            }
         }));
     }
 

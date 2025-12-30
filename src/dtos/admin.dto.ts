@@ -14,4 +14,6 @@ export interface AdminLocationResponse {
     id: string;
     officeBuilding: string;
     abbv: string;
+    latitude?: number;
+    longitude?: number
 }

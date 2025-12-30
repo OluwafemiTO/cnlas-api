@@ -35,7 +35,9 @@ export const getAllLocations = async (): Promise<AdminLocationResponse[]> => {
         select: {
             id: true,
             officeBuilding: true,
-            abbv: true
+            abbv: true,
+            latitude: true,
+            longitude: true
         },
   });
 }
@@ -71,7 +73,9 @@ export const getAllLecturers = async () => {
         select: {
           id: true,
           officeBuilding: true,
-          abbv: true
+          abbv: true,
+          latitude: true,
+          longitude: true
         },
       },
     },

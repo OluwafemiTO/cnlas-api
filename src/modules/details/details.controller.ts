@@ -47,6 +47,26 @@ export class DetailsController {
     }
   }
 
+  async lecturersAndLocations(req: Request, res: Response, next: NextFunction) {
+    try {
+      const response = await detailsService.displayAllLecturersAndLocations();
+      res.json({
+        success: true,
+        data: response,
+      });
+    } catch (error: any) {
+      const statusCode = error.statusCode || error.status || 500;
+      
+      res.status(statusCode).json({
+        success: false,
+        error: {
+          message: error.message || "An unexpected error occurred",
+          statusCode: statusCode
+        }
+      });
+    }
+  }
+
   async departments(req: Request, res: Response, next: NextFunction) {
     try {
       const response = await detailsService.displayAllDepartments();
