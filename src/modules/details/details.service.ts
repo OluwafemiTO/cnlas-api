@@ -73,7 +73,7 @@ export class DetailsService {
             Department: lecturer.department.department,
             location: {
                 id: lecturer.office.id,
-                name: lecturer.office.officeBuilding,
+                Office_Building: lecturer.office.officeBuilding,
                 abbv: lecturer.office.abbv,
                 Office_Number: lecturer.officeNumber,
                 lat: lecturer.office.latitude,
