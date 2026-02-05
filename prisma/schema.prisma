@@ -6,11 +6,11 @@
 
 generator client {
   provider = "prisma-client-js"
+  output   = "./generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  // url      = env("DATABASE_URL")
 }
 
 // ----------------------
@@ -47,68 +47,63 @@ enum WeekDay {
 
 /// Application user account (base entity for everyone: admin, lecturer, student)
 model User {
-  id        String   @id @default(uuid()) // UUID primary key, globally unique
-  name      String
-  email     String   @unique   // Login credential + unique constraint
-  password  String    // Hashed password
-  role      Role
-
+  id       String @id @default(uuid()) // UUID primary key, globally unique
+  name     String
+  email    String @unique // Login credential + unique constraint
+  password String // Hashed password
+  role     Role
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lecturer   Lecturer?    // Optional 1-1 relation: a User may be a Lecturer
+  lecturer Lecturer? // Optional 1-1 relation: a User may be a Lecturer
 }
 
 /// Lecturer profile linked to a User
 model Lecturer {
-  id            String       @id @default(uuid())   // Numeric ID for easier internal referencing
-  officeNumber  String
-  officeId      String
-  departmentId  String
-  userId        String   @unique
+  id           String @id @default(uuid()) // Numeric ID for easier internal referencing
+  officeNumber String
+  officeId     String
+  departmentId String
+  userId       String @unique
 
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Relation to User (one-to-one), Foreign key with cascadeing delete: deleting a User deletes their Lecturer profile
-  office        Locations   @relation("LecturerOffice", fields: [officeId], references: [id]) // Many-to-one with Locations as office (many lecturers share one office)
-  department    Department   @relation(fields: [departmentId], references: [id])  // Many-to-one with Department (many lecturers share one department)
-  schedules     Schedule[] // One-to-Many with Schedule (one lecturer can have many schedule entries)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade) // Relation to User (one-to-one), Foreign key with cascadeing delete: deleting a User deletes their Lecturer profile
+  office     Locations  @relation("LecturerOffice", fields: [officeId], references: [id]) // Many-to-one with Locations as office (many lecturers share one office)
+  department Department @relation(fields: [departmentId], references: [id]) // Many-to-one with Department (many lecturers share one department)
+  schedules  Schedule[] // One-to-Many with Schedule (one lecturer can have many schedule entries)
 }
 
 /// Weekly recurring schedule slots for a Lecturer
 model Schedule {
-  id            String       @id @default(uuid())
-  dayOfWeek     WeekDay
-  startTime     String // will be mapped based on provided data i assume
-  endTime       String // will be mapped based on provided data i assume
-  lecturer_Id   String?  // Now nullable - for lecturer schedules
-  buildingId    String?  // Now nullable - for building schedules
+  id          String  @id @default(uuid())
+  dayOfWeek   WeekDay
+  startTime   String // will be mapped based on provided data i assume
+  endTime     String // will be mapped based on provided data i assume
+  lecturer_Id String? // Now nullable - for lecturer schedules
+  buildingId  String? // Now nullable - for building schedules
 
-
-  lecturer      Lecturer?  @relation(fields: [lecturer_Id], references: [id], onDelete: Cascade)
-  building      Locations? @relation("BuildingSchedule", fields: [buildingId], references: [id], onDelete: Cascade)
-
+  lecturer Lecturer?  @relation(fields: [lecturer_Id], references: [id], onDelete: Cascade)
+  building Locations? @relation("BuildingSchedule", fields: [buildingId], references: [id], onDelete: Cascade)
 
   @@index([lecturer_Id])
   @@index([buildingId])
-
 }
 
 /// Physical locations on campus
 model Locations {
-  id              String       @id @default(uuid())
-  officeBuilding  String    @unique
-  abbv            String    @unique
-  latitude        Float
-  longitude       Float
+  id             String @id @default(uuid())
+  officeBuilding String @unique
+  abbv           String @unique
+  latitude       Float
+  longitude      Float
 
-  lecturers       Lecturer[] @relation("LecturerOffice") // One-to-many: an office can host multiple lecturers. or it may not be an official building
-  schedules       Schedule[] @relation("BuildingSchedule") // One-to-many: a building can have multiple schedule entries
-
+  lecturers Lecturer[] @relation("LecturerOffice") // One-to-many: an office can host multiple lecturers. or it may not be an official building
+  schedules Schedule[] @relation("BuildingSchedule") // One-to-many: a building can have multiple schedule entries
 }
 
 model Department {
-  id            String     @id @default(uuid())
-  department    String  @unique
+  id         String @id @default(uuid())
+  department String @unique
 
-  lecturers     Lecturer[]    // One-to-many: a department can host multiple lecturers. or it may not be an official building
+  lecturers Lecturer[] // One-to-many: a department can host multiple lecturers. or it may not be an official building
 }

@@ -1,11 +1,12 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../../prisma//generated/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
-import config from '../../prisma/prisma.config';
+import { env } from './env';
 
-const pool = new Pool({ connectionString: config.db.url });
-const adapter = new PrismaPg(pool);
+const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({
+  log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  adapter
+});
 
 export default prisma;
