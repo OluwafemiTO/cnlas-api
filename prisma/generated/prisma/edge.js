@@ -39,12 +39,12 @@ exports.Prisma = Prisma
 exports.$Enums = {}
 
 /**
- * Prisma Client JS version: 7.2.0
- * Query Engine version: 0c8ef2ce45c83248ab3df073180d5eda9e8be7a3
+ * Prisma Client JS version: 7.3.0
+ * Query Engine version: 9d6ad21cbbceab97458517b147a6a09ff43aa735
  */
 Prisma.prismaVersion = {
-  client: "7.2.0",
-  engine: "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3"
+  client: "7.3.0",
+  engine: "9d6ad21cbbceab97458517b147a6a09ff43aa735"
 }
 
 Prisma.PrismaClientKnownRequestError = PrismaClientKnownRequestError;
@@ -179,8 +179,8 @@ exports.Prisma.ModelName = {
  */
 const config = {
   "previewFeatures": [],
-  "clientVersion": "7.2.0",
-  "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
+  "clientVersion": "7.3.0",
+  "engineVersion": "9d6ad21cbbceab97458517b147a6a09ff43aa735",
   "activeProvider": "postgresql",
   "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\n// ----------------------\n// ENUMS\n// ----------------------\n\n/// Roles for all users in the system\nenum Role {\n  ADMIN\n  LECTURER\n  STUDENT\n}\n\n/// Availability state of a lecturer (derived logically from schedules, but can be used for manual overrides)\nenum AvailabilityStatus {\n  AVAILABLE\n  UNAVAILABLE\n}\n\n/// Days of the week, used in Schedule\nenum WeekDay {\n  MONDAY\n  TUESDAY\n  WEDNESDAY\n  THURSDAY\n  FRIDAY\n  SATURDAY\n  SUNDAY\n}\n\n// ----------------------\n// MODELS\n// ----------------------\n\n/// Application user account (base entity for everyone: admin, lecturer, student)\nmodel User {\n  id       String @id @default(uuid()) // UUID primary key, globally unique\n  name     String\n  email    String @unique // Login credential + unique constraint\n  password String // Hashed password\n  role     Role\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  lecturer Lecturer? // Optional 1-1 relation: a User may be a Lecturer\n}\n\n/// Lecturer profile linked to a User\nmodel Lecturer {\n  id           String @id @default(uuid()) // Numeric ID for easier internal referencing\n  officeNumber String\n  officeId     String\n  departmentId String\n  userId       String @unique\n\n  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade) // Relation to User (one-to-one), Foreign key with cascadeing delete: deleting a User deletes their Lecturer profile\n  office     Locations  @relation(\"LecturerOffice\", fields: [officeId], references: [id]) // Many-to-one with Locations as office (many lecturers share one office)\n  department Department @relation(fields: [departmentId], references: [id]) // Many-to-one with Department (many lecturers share one department)\n  schedules  Schedule[] // One-to-Many with Schedule (one lecturer can have many schedule entries)\n}\n\n/// Weekly recurring schedule slots for a Lecturer\nmodel Schedule {\n  id          String  @id @default(uuid())\n  dayOfWeek   WeekDay\n  startTime   String // will be mapped based on provided data i assume\n  endTime     String // will be mapped based on provided data i assume\n  lecturer_Id String? // Now nullable - for lecturer schedules\n  buildingId  String? // Now nullable - for building schedules\n\n  lecturer Lecturer?  @relation(fields: [lecturer_Id], references: [id], onDelete: Cascade)\n  building Locations? @relation(\"BuildingSchedule\", fields: [buildingId], references: [id], onDelete: Cascade)\n\n  @@index([lecturer_Id])\n  @@index([buildingId])\n}\n\n/// Physical locations on campus\nmodel Locations {\n  id             String @id @default(uuid())\n  officeBuilding String @unique\n  abbv           String @unique\n  latitude       Float\n  longitude      Float\n\n  lecturers Lecturer[] @relation(\"LecturerOffice\") // One-to-many: an office can host multiple lecturers. or it may not be an official building\n  schedules Schedule[] @relation(\"BuildingSchedule\") // One-to-many: a building can have multiple schedule entries\n}\n\nmodel Department {\n  id         String @id @default(uuid())\n  department String @unique\n\n  lecturers Lecturer[] // One-to-many: a department can host multiple lecturers. or it may not be an official building\n}\n"
 }
@@ -188,12 +188,13 @@ const config = {
 config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"Role\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"lecturer\",\"kind\":\"object\",\"type\":\"Lecturer\",\"relationName\":\"LecturerToUser\"}],\"dbName\":null},\"Lecturer\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"officeNumber\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"officeId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"departmentId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"LecturerToUser\"},{\"name\":\"office\",\"kind\":\"object\",\"type\":\"Locations\",\"relationName\":\"LecturerOffice\"},{\"name\":\"department\",\"kind\":\"object\",\"type\":\"Department\",\"relationName\":\"DepartmentToLecturer\"},{\"name\":\"schedules\",\"kind\":\"object\",\"type\":\"Schedule\",\"relationName\":\"LecturerToSchedule\"}],\"dbName\":null},\"Schedule\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dayOfWeek\",\"kind\":\"enum\",\"type\":\"WeekDay\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"endTime\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lecturer_Id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"buildingId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lecturer\",\"kind\":\"object\",\"type\":\"Lecturer\",\"relationName\":\"LecturerToSchedule\"},{\"name\":\"building\",\"kind\":\"object\",\"type\":\"Locations\",\"relationName\":\"BuildingSchedule\"}],\"dbName\":null},\"Locations\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"officeBuilding\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"abbv\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"latitude\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"longitude\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"lecturers\",\"kind\":\"object\",\"type\":\"Lecturer\",\"relationName\":\"LecturerOffice\"},{\"name\":\"schedules\",\"kind\":\"object\",\"type\":\"Schedule\",\"relationName\":\"BuildingSchedule\"}],\"dbName\":null},\"Department\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"department\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lecturers\",\"kind\":\"object\",\"type\":\"Lecturer\",\"relationName\":\"DepartmentToLecturer\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.compilerWasm = {
-  getRuntime: async () => require('./query_compiler_bg.js'),
+  getRuntime: async () => require('./query_compiler_fast_bg.js'),
   getQueryCompilerWasmModule: async () => {
     const loader = (await import('#wasm-compiler-loader')).default
     const compiler = (await loader).default
     return compiler
-  }
+  },
+  importName: './query_compiler_fast_bg.js',
 }
 if (typeof globalThis !== 'undefined' && globalThis['DEBUG'] || (typeof process !== 'undefined' && process.env && process.env.DEBUG) || undefined) {
   Debug.enable(typeof globalThis !== 'undefined' && globalThis['DEBUG'] || (typeof process !== 'undefined' && process.env && process.env.DEBUG) || undefined)
