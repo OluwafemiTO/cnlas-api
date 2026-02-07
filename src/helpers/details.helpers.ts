@@ -1,4 +1,4 @@
-import { WeekDay } from "@prisma/client";
+import { WeekDay } from "../../prisma/generated/prisma";
 import prisma from "../config/db.config";
 import { AdminLocationResponse } from "../dtos/admin.dto";
 import { getDepartment, getLocation } from "./admin.helpers";

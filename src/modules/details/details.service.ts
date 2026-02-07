@@ -89,7 +89,7 @@ export class DetailsService {
             abbv: location.abbv,
             location: {
                 id: location.id,
-                name: location.officeBuilding,
+                Office_Building: location.officeBuilding,
                 abbv: location.abbv,
                 lat: location.latitude,
                 lng: location.longitude
