@@ -1,4 +1,4 @@
-import { WeekDay } from "../../prisma/generated/prisma";
+import { WeekDay } from "../../prisma/generated/prisma/client"
 import prisma from "../config/db.config";
 import { AdminLocationResponse } from "../dtos/admin.dto";
 import { getDepartment, getLocation } from "./admin.helpers";
@@ -50,7 +50,7 @@ export const getAllDepartments = async (): Promise<string[]> => {
   });
 
   // Extract just the string values
-  return departments.map((d) => d.department);
+  return departments.map((d: any) => d.department);
 };
 
 export const getAllLecturers = async () => {

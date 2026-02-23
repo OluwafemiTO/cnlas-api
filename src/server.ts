@@ -1,8 +1,7 @@
 import app from "./app";
-import dotenv from 'dotenv';
-dotenv.config();
+import { env } from "./config/env";
 
-const port = process.env.PORT
+const port = env.PORT
 
 
 async function startServer() {

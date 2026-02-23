@@ -8,7 +8,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 BASE_URL="http://localhost:3000/api"
-token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI0NjM0OWU5Zi02Zjg5LTRhOWMtYTcwYS01ZmIxMDQxNjE3NDgiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3NzA0OTQ4NzgsImV4cCI6MTc3MzA4Njg3OH0.s2-g_IKLR_Op8_XQjhJcolQnmg9W9FmuLbEbLWb09WM"
+token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIwZDcyNjdjNy01YzU3LTQ2NDItOGVjZi0xNDkwZTY0YjE3MjciLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3NzE4Njc5MjksImV4cCI6MTc3NDQ1OTkyOX0.mZpLCbx75vHAVvEUK_S7F_igiJOFoXE6g_EoCUUNX04"
 
 echo -e "${BLUE}🚀 Starting data population...${NC}\n"
 echo "=================================================="
