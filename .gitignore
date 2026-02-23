@@ -6,6 +6,4 @@ node_modules/
 prisma/generated
 
 
-/src/generated/prisma
-.vercel
-/dist/
+dist
