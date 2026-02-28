@@ -65,7 +65,7 @@ export class DetailsService {
         const locations = await detailsHelpers.getAllLocations();
 
         // Map lecturers
-        const lecturersList = lecturers.map((lecturer) => ({
+        const lecturersList = lecturers.map((lecturer: { user: { id: any; name: any; email: any; }; department: { department: any; }; office: { id: any; officeBuilding: any; abbv: any; latitude: any; longitude: any; }; officeNumber: any; }) => ({
             type: 'Lecturer',
             id: lecturer.user.id,
             Name: lecturer.user.name,
@@ -103,7 +103,7 @@ export class DetailsService {
     async displayAllLecturers() {
         const lecturers = await detailsHelpers.getAllLecturers();
 
-        return lecturers.map((lecturer) => ({
+        return lecturers.map((lecturer: { user: { id: any; name: any; email: any; }; department: { department: any; }; office: { officeBuilding: any; abbv: any; latitude: any; longitude: any; }; officeNumber: any; }) => ({
             type: 'Lecturer',
             id: lecturer.user.id,
             Name: lecturer.user.name,
@@ -137,8 +137,8 @@ export class DetailsService {
 
         // Filter schedules for today
         const todaySchedules = lecturer.schedules
-            .filter(s => s.dayOfWeek === today)
-            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+            .filter((s: { dayOfWeek: string; }) => s.dayOfWeek === today)
+            .sort((a: { startTime: string; }, b: { startTime: any; }) => a.startTime.localeCompare(b.startTime));
 
         let availabilityStatus = "UNAVAILABLE";
         let availableUntil = null;
@@ -217,8 +217,8 @@ export class DetailsService {
 
         // Filter schedules for today
         const todaySchedules = building.schedules
-            .filter(s => s.dayOfWeek === today)
-            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+            .filter((s: { dayOfWeek: string; }) => s.dayOfWeek === today)
+            .sort((a: { startTime: string; }, b: { startTime: any; }) => a.startTime.localeCompare(b.startTime));
 
         let availabilityStatus = "CLOSED";
         let availableUntil = null;
