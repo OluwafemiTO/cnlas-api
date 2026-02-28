@@ -1,7 +1,7 @@
 import prisma from "../../config/db.config";
 import jwt from "jsonwebtoken";
 import { JwtPayload, UserRole } from "../../dtos/auth.dto";
-import { User } from "../../../prisma/generated/prisma";
+import { User } from "../../generated/prisma/client"; 
 import { Request, Response, NextFunction } from "express";
 
 declare global {

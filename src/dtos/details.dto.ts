@@ -1,4 +1,4 @@
-import { WeekDay } from "../../prisma/generated/prisma/client"
+import { WeekDay } from "../generated/prisma/client";
 
 export interface UserDetails {
     email: string;
