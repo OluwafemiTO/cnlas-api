@@ -1,0 +1,37 @@
+let BASE_URL="https://cnlas-api.onrender.com/api"
+let token = ""
+
+let payload = toJson(table{
+    "email": "olatunjip1805@student.babcock.edu.ng",
+    "password": "Himawari_12"
+})
+
+let postRes = httpPost(BASE_URL + "/auth/login", payload)
+let data = parseJson(postRes.value.body)
+
+if data["success"] {
+    print(prettyJson(data))
+    token = data["data"]["token"]
+} else {
+    print(prettyJson(data))
+}
+
+// Departments array
+let departments= [
+  "Computer Science",
+  "Mathematics",
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "Engineering",
+  "Business Administration",
+  "Economics",
+  "Psychology",
+  "English Literature"
+]
+
+// for dept in departments {
+    // let response=$(curl -s -X POST BASE_URL + "/admin/department" \
+        // -H "Content-Type: application/json" \
+        // -H "Authorization: Bearer " + token \
+        // -d "{\"department\": dept}")
